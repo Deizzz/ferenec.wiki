@@ -83,4 +83,70 @@ Application -> Service Workers
 * Как только соединение восстановлено, завершаем заказ и отображаем web-push для клиента "Заказ успешно отправлен на сервер"
 
 Следующий кейс это web пуши. 
-Можно настроить работу с firebase и обрабатывать пуши в браузере. Также можно обрабатывать клики по пушам и делать кастомную логику. Про пуши лучше рассказать на примере Золушки, что я и сделаю ниже.
+Можно настроить работу с firebase (либо генерировать пуши в SW ) и обрабатывать пуши в браузере. Также можно обрабатывать клики по пушам и делать кастомную логику. Про пуши лучше рассказать на примере Золушки, что я и сделаю ниже.
+
+## Работа в SW в Золушке
+При разработке call-центра для Золушки необходимо было организовать отображение пушей для операторов, а также обработать клики по пушу для перехода к конкретному диалогу. В firebase уже были зарегистрированы IOS и Android приложения, поэтому создавать мне ничего не пришлось. На момент работы с web push в firebase не нужно было отдельно регистрировать web приложение(как сейчас - не знаю). Необходимо было только интегрировать небольшой скрипт в html код. Тк я работал с react, мне было удобнее работать с npm модулем. К счастью, такой имеется.
+
+```javascript
+import * as firebase from "firebase";
+
+//Конфигурация для подключения к firebase
+const config = {
+    apiKey: "apiKey",
+    authDomain: "zolushka-production.firebaseapp.com",
+    databaseURL: "https://zolushka-production.firebaseio.com",
+    projectId: "zolushka-production",
+    storageBucket: "zolushka-production.appspot.com",
+    messagingSenderId: "senderId"
+};
+
+...
+
+componentWillMount() {
+    ...
+    this.registerServiceWorker();
+    ...
+}
+
+...
+
+async registerServiceWorker(){
+    let app = firebase.initializeApp(config);
+    let messaging = firebase.messaging()
+    //Вызывает алерт для получения разрешения отображения пушей
+    messaging.requestPermission()
+        .then(() => {
+            //Запрос токена в firebase
+            messaging.getToken()
+                .then((currentToken) => {
+                    if (currentToken) {
+                        //Сохраняем токен для оператора
+                        CallCanterOperatorAPI.firebaseToken({token: currentToken})
+                        //Сохраняем в localStorage
+                        this.setTokenSentToServer(currentToken)
+                    }
+                })
+                .catch((err) => {
+                    console.warn('При получении токена произошла ошибка.', err);
+                });
+    })
+    .catch((err) => {
+        console.warn('Не удалось получить разрешение на показ уведомлений.', err);
+    });
+    //Регистрируем SW
+    navigator.serviceWorker.register('service-worker.js').then((registration) => {
+        messaging.useServiceWorker(registration);
+    });
+}
+
+...
+
+setTokenSentToServer(currentToken) {
+    window.localStorage.setItem(
+        'sentFirebaseMessagingToken',
+        currentToken ? currentToken : ''
+    );
+}
+```
+_App.jsx_
