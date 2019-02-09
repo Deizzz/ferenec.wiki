@@ -83,21 +83,21 @@ Application -> Service Workers
 * Как только соединение восстановлено, завершаем заказ и отображаем web-push для клиента "Заказ успешно отправлен на сервер"
 
 Следующий кейс это web пуши. 
-Можно настроить работу с firebase (либо генерировать пуши в SW ) и обрабатывать пуши в браузере. Также можно обрабатывать клики по пушам и делать кастомную логику. Про пуши лучше рассказать на примере Золушки, что я и сделаю ниже.
+Можно настроить работу с Firebase (либо генерировать пуши в SW ) и обрабатывать пуши в браузере. Также можно обрабатывать клики по пушам и делать кастомную логику. Про пуши лучше рассказать на примере Золушки, что я и сделаю ниже.
 
 ## Работа в SW в Золушке
-При разработке call-центра для Золушки необходимо было организовать отображение пушей для операторов, а также обработать клики по пушу для перехода к конкретному диалогу. В firebase уже были зарегистрированы IOS и Android приложения, поэтому создавать мне ничего не пришлось. На момент работы с web push в firebase не нужно было отдельно регистрировать web приложение(как сейчас - не знаю). Необходимо было только интегрировать небольшой скрипт в html код. Тк я работал с react, мне было удобнее работать с npm модулем. К счастью, такой имеется.
+При разработке call-центра для Золушки необходимо было организовать отображение пушей для операторов, а также обработать клики по пушу для перехода к конкретному диалогу. В Firebase уже были зарегистрированы IOS и Android приложения, поэтому создавать мне ничего не пришлось. На момент работы с web push в Firebase не нужно было отдельно регистрировать web приложение(как сейчас - не знаю). Необходимо было только интегрировать небольшой скрипт в html код. Тк я работал с react, мне было удобнее работать с npm модулем. К счастью, такой имеется.
 
 ```javascript
 import * as firebase from "firebase";
 
-//Конфигурация для подключения к firebase
+//Конфигурация для подключения к Firebase
 const config = {
     apiKey: "apiKey",
-    authDomain: "zolushka-production.firebaseapp.com",
-    databaseURL: "https://zolushka-production.firebaseio.com",
-    projectId: "zolushka-production",
-    storageBucket: "zolushka-production.appspot.com",
+    authDomain: "zolushka.firebaseapp.com",
+    databaseURL: "https://zolushka.firebaseio.com",
+    projectId: "zolushka",
+    storageBucket: "zolushka.appspot.com",
     messagingSenderId: "senderId"
 };
 
@@ -117,7 +117,7 @@ async registerServiceWorker(){
     //Вызывает алерт для получения разрешения отображения пушей
     messaging.requestPermission()
         .then(() => {
-            //Запрос токена в firebase
+            //Запрос токена в Firebase
             messaging.getToken()
                 .then((currentToken) => {
                     if (currentToken) {
@@ -150,3 +150,8 @@ setTokenSentToServer(currentToken) {
 }
 ```
 _App.jsx_
+
+```javascript
+
+```
+service-worker.js
