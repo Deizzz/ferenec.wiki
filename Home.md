@@ -123,8 +123,6 @@ async registerServiceWorker(){
                     if (currentToken) {
                         //Сохраняем токен для оператора
                         CallCanterOperatorAPI.firebaseToken({token: currentToken})
-                        //Сохраняем в localStorage
-                        this.setTokenSentToServer(currentToken)
                     }
                 })
                 .catch((err) => {
@@ -141,13 +139,6 @@ async registerServiceWorker(){
 }
 
 ...
-
-setTokenSentToServer(currentToken) {
-    window.localStorage.setItem(
-        'sentFirebaseMessagingToken',
-        currentToken ? currentToken : ''
-    );
-}
 ```
 _App.jsx_
 
@@ -205,3 +196,12 @@ self.addEventListener('notificationclick', (event)=>{
 
 ```
 service-worker.js
+
+В итоге мы получили отображение пушей при новых сообщениях, а также обработали клики по ним для переходя к нужному диалогу.
+
+### Источники
+1. https://habr.com/ru/company/2gis/blog/345552/
+2. https://habr.com/ru/company/oleg-bunin/blog/348150/
+3. https://habr.com/ru/post/351194/
+4. https://developer.mozilla.org/ru/docs/Web/API/Service_Worker_API
+5. https://caniuse.com/#feat=serviceworkers - Таблица совместимости
